@@ -22,8 +22,4 @@ public class MagicbindGradlePlugin : Plugin<Project> {
             }
         }
     }
-
-    private companion object {
-        const val MAGICBIND_VERSION: String = "0.1.0-SNAPSHOT"
-    }
 }
