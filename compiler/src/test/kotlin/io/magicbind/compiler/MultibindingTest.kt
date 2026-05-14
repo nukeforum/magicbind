@@ -1,0 +1,64 @@
+package io.magicbind.compiler
+
+import com.google.common.truth.Truth.assertThat
+import com.tschuchort.compiletesting.KotlinCompilation
+import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
+import org.junit.jupiter.api.Test
+
+@OptIn(ExperimentalCompilerApi::class)
+class MultibindingTest {
+
+    @Test
+    fun `IntoSet on impl is forwarded to Binds method`() {
+        val result = compile(
+            """
+            @file:Suppress("WRONG_ANNOTATION_TARGET")
+            package com.example
+
+            import dagger.multibindings.IntoSet
+            import io.magicbind.BindAs
+            import javax.inject.Inject
+
+            interface Plugin
+
+            @BindAs(Plugin::class)
+            @IntoSet
+            class LoggingPlugin @Inject constructor() : Plugin
+            """.trimIndent()
+        )
+
+        assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+        val generated = result.generatedText("Magicbind_com_example_LoggingPlugin_to_Plugin.kt")
+        assertThat(generated).contains("@IntoSet")
+    }
+
+    @Test
+    fun `IntoMap plus custom MapKey is forwarded to Binds method`() {
+        val result = compile(
+            """
+            @file:Suppress("WRONG_ANNOTATION_TARGET")
+            package com.example
+
+            import dagger.MapKey
+            import dagger.multibindings.IntoMap
+            import io.magicbind.BindAs
+            import javax.inject.Inject
+
+            @MapKey
+            annotation class PluginKey(val value: String)
+
+            interface Plugin
+
+            @BindAs(Plugin::class)
+            @IntoMap
+            @PluginKey("logging")
+            class LoggingPlugin @Inject constructor() : Plugin
+            """.trimIndent()
+        )
+
+        assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+        val generated = result.generatedText("Magicbind_com_example_LoggingPlugin_to_Plugin.kt")
+        assertThat(generated).contains("@IntoMap")
+        assertThat(generated).contains("@PluginKey(\"logging\")")
+    }
+}

@@ -38,7 +38,7 @@ internal class BindingResolver(
             boundType = boundType,
             component = component,
             qualifiers = impl.findQualifiers(),
-            multibindingAnnotations = emptyList(),
+            multibindingAnnotations = impl.findMultibindingAnnotations(),
             originatingSymbol = impl,
         )
     }
@@ -77,7 +77,7 @@ internal class BindingResolver(
             boundType = interfaceDecl.asStarProjectedType(),
             component = component,
             qualifiers = implDecl.findQualifiers(),
-            multibindingAnnotations = emptyList(),
+            multibindingAnnotations = implDecl.findMultibindingAnnotations(),
             originatingSymbol = interfaceDecl,
         )
     }
@@ -92,6 +92,17 @@ internal class BindingResolver(
         annotations.filter { ann ->
             ann.annotationType.resolve().declaration.annotations.any { meta ->
                 meta.annotationType.resolve().declaration.qualifiedName?.asString() == "javax.inject.Qualifier"
+            }
+        }.toList()
+
+    private fun KSClassDeclaration.findMultibindingAnnotations(): List<KSAnnotation> =
+        annotations.filter { ann ->
+            val fqName = ann.annotationType.resolve().declaration.qualifiedName?.asString()
+            when (fqName) {
+                "dagger.multibindings.IntoSet", "dagger.multibindings.IntoMap" -> true
+                else -> ann.annotationType.resolve().declaration.annotations.any { meta ->
+                    meta.annotationType.resolve().declaration.qualifiedName?.asString() == "dagger.MapKey"
+                }
             }
         }.toList()
 }

@@ -36,9 +36,8 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
             .addModifiers(KModifier.INTERNAL, KModifier.ABSTRACT)
             .addAnnotation(bindsAnnotation)
             .also { builder ->
-                spec.qualifiers.forEach { qualifier ->
-                    builder.addAnnotation(qualifier.toAnnotationSpec())
-                }
+                spec.qualifiers.forEach { builder.addAnnotation(it.toAnnotationSpec()) }
+                spec.multibindingAnnotations.forEach { builder.addAnnotation(it.toAnnotationSpec()) }
             }
             .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
