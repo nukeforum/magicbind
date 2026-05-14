@@ -67,7 +67,7 @@ separately:
 plugins {
     id("com.google.devtools.ksp")
     id("dagger.hilt.android.plugin")
-    id("io.magicbind") version "0.1.0-SNAPSHOT"
+    id("wizardry.magicbind") version "0.1.0-SNAPSHOT"
 }
 ```
 
@@ -191,7 +191,7 @@ For each annotation site, magicbind emits one file in the implementation's packa
 ```kotlin
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class Magicbind_io_magicbind_sample_UserRepositoryImpl_to_UserRepository {
+internal abstract class Magicbind_wizardry_magicbind_sample_UserRepositoryImpl_to_UserRepository {
   @Binds
   internal abstract fun bind(instance: UserRepositoryImpl): UserRepository
 }
@@ -202,7 +202,7 @@ A `@BindIntoSet` binding:
 ```kotlin
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class Magicbind_io_magicbind_sample_LoggingPlugin_to_Plugin {
+internal abstract class Magicbind_wizardry_magicbind_sample_LoggingPlugin_to_Plugin {
   @Binds
   @IntoSet
   internal abstract fun bind(instance: LoggingPlugin): Plugin
@@ -214,7 +214,7 @@ A qualifier binding (`@Internal ApiClient`):
 ```kotlin
 @Module
 @InstallIn(SingletonComponent::class)
-internal abstract class Magicbind_io_magicbind_sample_InternalApiClient_to_ApiClient {
+internal abstract class Magicbind_wizardry_magicbind_sample_InternalApiClient_to_ApiClient {
   @Binds
   @Internal
   internal abstract fun bind(instance: InternalApiClient): ApiClient
@@ -339,13 +339,13 @@ fails with one of the following messages:
 ```
 
 The generated KSP output for the sample lands in
-`sample/build/generated/ksp/debug/kotlin/io/magicbind/sample/`.
+`sample/build/generated/ksp/debug/kotlin/wizardry/magicbind/sample/`.
 
 ## Modules
 
 - `annotations/` — public annotations: `@BindAs`, `@BindWith`, `@BindIntoSet`, `@BindIntoMap`.
 - `compiler/` — KSP `SymbolProcessor` (`MagicbindProcessor`) and code generator.
-- `gradle-plugin/` — thin Gradle plugin (`id("io.magicbind")`) that adds the KSP processor and
+- `gradle-plugin/` — thin Gradle plugin (`id("wizardry.magicbind")`) that adds the KSP processor and
   annotation artifact as dependencies of the consuming module.
 - `sample/` — Android library that exercises every annotation and serves as an end-to-end test.
 

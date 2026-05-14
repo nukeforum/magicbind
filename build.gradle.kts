@@ -7,6 +7,6 @@ plugins {
 }
 
 allprojects {
-    group = "io.magicbind"
+    group = "wizardry.magicbind"
     version = providers.gradleProperty("magicbind.version").get()
 }

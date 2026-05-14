@@ -3,11 +3,11 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
-    id("io.magicbind") version "0.1.0-SNAPSHOT"
+    id("wizardry.magicbind") version "0.1.0-SNAPSHOT"
 }
 
 android {
-    namespace = "io.magicbind.sample"
+    namespace = "wizardry.magicbind.sample"
     compileSdk = 34
     defaultConfig {
         minSdk = 24
