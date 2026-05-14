@@ -97,12 +97,22 @@ internal class BindingResolver(
             return null
         }
 
+        val boundType = interfaceDecl.asStarProjectedType()
+        if (!implDecl.isSubtypeOfErased(boundType)) {
+            logger.error(
+                "magicbind: ${implDecl.qualifiedName?.asString()} does not implement " +
+                    "${interfaceDecl.qualifiedName?.asString()}",
+                interfaceDecl,
+            )
+            return null
+        }
+
         val component = (annotation.argumentValue("component") as? KSType)
             ?: resolver.singletonComponentType()
 
         return BindingSpec(
             impl = implDecl,
-            boundType = interfaceDecl.asStarProjectedType(),
+            boundType = boundType,
             component = component,
             qualifiers = implDecl.findQualifiers(),
             multibindingAnnotations = implDecl.findMultibindingAnnotations(),

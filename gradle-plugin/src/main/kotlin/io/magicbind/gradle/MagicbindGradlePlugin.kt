@@ -7,7 +7,7 @@ public class MagicbindGradlePlugin : Plugin<Project> {
 
     override fun apply(target: Project) {
         val version = MAGICBIND_VERSION
-        target.dependencies.add("implementation", "io.magicbind:annotations:$version")
+        target.dependencies.add("compileOnly", "io.magicbind:annotations:$version")
         target.dependencies.add("ksp", "io.magicbind:compiler:$version")
 
         target.afterEvaluate {
