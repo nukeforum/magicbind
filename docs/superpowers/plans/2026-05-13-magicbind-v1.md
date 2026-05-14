@@ -522,7 +522,7 @@ class BindAsTest {
         assertThat(generated).contains("@InstallIn(SingletonComponent::class)")
         assertThat(generated).contains("internal abstract class Magicbind_com_example_RepoImpl_to_Repo")
         assertThat(generated).contains("@Binds")
-        assertThat(generated).contains("internal abstract fun bind(impl: RepoImpl): Repo")
+        assertThat(generated).contains("internal abstract fun bind(instance: RepoImpl): Repo")
     }
 }
 ```
@@ -653,7 +653,7 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
         val bindFunction = FunSpec.builder("bind")
             .addModifiers(KModifier.INTERNAL, KModifier.ABSTRACT)
             .addAnnotation(bindsAnnotation)
-            .addParameter(ParameterSpec.builder("impl", implName).build())
+            .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
             .build()
 
@@ -826,7 +826,7 @@ class BindWithTest {
         val generated = result.generatedText("Magicbind_com_example_SessionImpl_to_Session.kt")
         assertThat(generated).contains("package com.example")
         assertThat(generated).contains("internal abstract class Magicbind_com_example_SessionImpl_to_Session")
-        assertThat(generated).contains("internal abstract fun bind(impl: SessionImpl): Session")
+        assertThat(generated).contains("internal abstract fun bind(instance: SessionImpl): Session")
     }
 }
 ```
@@ -1031,7 +1031,7 @@ In `ModuleGenerator.generate`, replace the existing `bindFunction` definition wi
                     builder.addAnnotation(qualifier.toAnnotationSpec())
                 }
             }
-            .addParameter(ParameterSpec.builder("impl", implName).build())
+            .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
             .build()
 ```
@@ -1201,7 +1201,7 @@ In `ModuleGenerator.generate`, replace the `bindFunction` block with:
                 spec.qualifiers.forEach { builder.addAnnotation(it.toAnnotationSpec()) }
                 spec.multibindingAnnotations.forEach { builder.addAnnotation(it.toAnnotationSpec()) }
             }
-            .addParameter(ParameterSpec.builder("impl", implName).build())
+            .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
             .build()
 ```
@@ -1273,7 +1273,7 @@ class GenericsTest {
 
         assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
         val generated = result.generatedText("Magicbind_com_example_UserRepo_to_Repository.kt")
-        assertThat(generated).contains("fun bind(impl: UserRepo): Repository<User>")
+        assertThat(generated).contains("fun bind(instance: UserRepo): Repository<User>")
     }
 }
 ```

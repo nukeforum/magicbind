@@ -34,7 +34,7 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
         val bindFunction = FunSpec.builder("bind")
             .addModifiers(KModifier.INTERNAL, KModifier.ABSTRACT)
             .addAnnotation(bindsAnnotation)
-            .addParameter(ParameterSpec.builder("impl", implName).build())
+            .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
             .build()
 

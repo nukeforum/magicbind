@@ -32,8 +32,6 @@ class BindAsTest {
         assertThat(generated).contains("@InstallIn(SingletonComponent::class)")
         assertThat(generated).contains("internal abstract class Magicbind_com_example_RepoImpl_to_Repo")
         assertThat(generated).contains("@Binds")
-        assertThat(generated).contains("fun bind(")
-        assertThat(generated).contains("impl")
-        assertThat(generated).contains("RepoImpl): Repo")
+        assertThat(generated).contains("internal abstract fun bind(instance: RepoImpl): Repo")
     }
 }

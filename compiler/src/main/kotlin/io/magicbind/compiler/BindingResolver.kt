@@ -1,13 +1,13 @@
 package io.magicbind.compiler
 
 import com.google.devtools.ksp.getClassDeclarationByName
+import com.google.devtools.ksp.isAbstract
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSType
-import com.google.devtools.ksp.symbol.Modifier
 
 internal class BindingResolver(
     private val resolver: Resolver,
@@ -20,7 +20,7 @@ internal class BindingResolver(
                 it.annotationType.resolve().declaration.qualifiedName?.asString() == "io.magicbind.BindAs"
         } ?: return null
 
-        if (impl.classKind != ClassKind.CLASS || Modifier.ABSTRACT in impl.modifiers) {
+        if (impl.classKind != ClassKind.CLASS || impl.isAbstract()) {
             logger.error("magicbind: @BindAs target must be a concrete class", impl)
             return null
         }
