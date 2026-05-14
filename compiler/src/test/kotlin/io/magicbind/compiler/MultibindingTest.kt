@@ -61,4 +61,27 @@ class MultibindingTest {
         assertThat(generated).contains("@IntoMap")
         assertThat(generated).contains("@PluginKey(\"logging\")")
     }
+
+    @Test
+    fun `BindWith with BindIntoSet is forwarded to Binds method`() {
+        val result = compile(
+            """
+            package com.example
+
+            import io.magicbind.BindIntoSet
+            import io.magicbind.BindWith
+            import javax.inject.Inject
+
+            @BindWith(EmailNotifierImpl::class)
+            interface Notifier
+
+            @BindIntoSet
+            class EmailNotifierImpl @Inject constructor() : Notifier
+            """.trimIndent()
+        )
+
+        assertThat(result.exitCode).isEqualTo(KotlinCompilation.ExitCode.OK)
+        val generated = result.generatedText("Magicbind_com_example_EmailNotifierImpl_to_Notifier.kt")
+        assertThat(generated).contains("@IntoSet")
+    }
 }
