@@ -5,14 +5,27 @@ import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.processing.Resolver
 import com.google.devtools.ksp.processing.SymbolProcessor
 import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSClassDeclaration
 
 internal class MagicbindProcessor(
-    private val codeGenerator: CodeGenerator,
+    codeGenerator: CodeGenerator,
     private val logger: KSPLogger,
 ) : SymbolProcessor {
 
+    private val generator = ModuleGenerator(codeGenerator)
+
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        // Behavior added in later tasks.
+        val bindingResolver = BindingResolver(resolver, logger)
+
+        val bindAsSymbols = resolver.getSymbolsWithAnnotation("io.magicbind.BindAs")
+            .filterIsInstance<KSClassDeclaration>()
+            .toList()
+
+        for (impl in bindAsSymbols) {
+            val spec = bindingResolver.resolveBindAs(impl) ?: continue
+            generator.generate(spec)
+        }
+
         return emptyList()
     }
 }

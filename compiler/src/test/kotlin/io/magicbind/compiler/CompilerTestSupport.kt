@@ -2,8 +2,8 @@ package io.magicbind.compiler
 
 import com.tschuchort.compiletesting.KotlinCompilation
 import com.tschuchort.compiletesting.SourceFile
-import com.tschuchort.compiletesting.kspSourcesDir
-import com.tschuchort.compiletesting.symbolProcessorProviders
+import com.tschuchort.compiletesting.configureKsp
+import com.tschuchort.compiletesting.sourcesGeneratedBySymbolProcessor
 import org.intellij.lang.annotations.Language
 import org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi
 import java.io.File
@@ -26,13 +26,15 @@ internal fun compile(@Language("kotlin") source: String, fileName: String = "Sou
     val compilation = KotlinCompilation().apply {
         sources = listOf(SourceFile.kotlin(fileName, source))
         inheritClassPath = true
-        symbolProcessorProviders = mutableListOf(MagicbindProcessorProvider())
         messageOutputStream = System.out
         verbose = false
     }
+    compilation.configureKsp(useKsp2 = true) {
+        symbolProcessorProviders.add(MagicbindProcessorProvider())
+    }
     val result = compilation.compile()
-    val generated = compilation.kspSourcesDir.walkTopDown()
-        .filter { it.isFile && it.extension == "kt" }
+    val generated = result.sourcesGeneratedBySymbolProcessor
+        .filter { it.extension == "kt" }
         .toList()
     return CompileResult(result.exitCode, result.messages, generated)
 }
