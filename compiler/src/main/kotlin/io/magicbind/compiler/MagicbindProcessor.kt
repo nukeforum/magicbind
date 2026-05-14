@@ -16,22 +16,31 @@ internal class MagicbindProcessor(
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
         val bindingResolver = BindingResolver(resolver, logger)
+        val specs = mutableListOf<BindingSpec>()
 
-        val bindAsSymbols = resolver.getSymbolsWithAnnotation("io.magicbind.BindAs")
+        resolver.getSymbolsWithAnnotation("io.magicbind.BindAs")
             .filterIsInstance<KSClassDeclaration>()
-            .toList()
+            .forEach { impl -> bindingResolver.resolveBindAs(impl)?.let(specs::add) }
 
-        for (impl in bindAsSymbols) {
-            val spec = bindingResolver.resolveBindAs(impl) ?: continue
-            generator.generate(spec)
-        }
-
-        val bindWithSymbols = resolver.getSymbolsWithAnnotation("io.magicbind.BindWith")
+        resolver.getSymbolsWithAnnotation("io.magicbind.BindWith")
             .filterIsInstance<KSClassDeclaration>()
-            .toList()
+            .forEach { iface -> bindingResolver.resolveBindWith(iface)?.let(specs::add) }
 
-        for (iface in bindWithSymbols) {
-            val spec = bindingResolver.resolveBindWith(iface) ?: continue
+        val seen = mutableMapOf<Pair<String, String>, BindingSpec>()
+        for (spec in specs) {
+            val key = spec.impl.qualifiedName!!.asString() to
+                spec.boundType.declaration.qualifiedName!!.asString()
+            val existing = seen[key]
+            if (existing != null) {
+                logger.error(
+                    "magicbind: duplicate binding declared by " +
+                        "${existing.originatingSymbol.qualifiedName?.asString()} and " +
+                        "${spec.originatingSymbol.qualifiedName?.asString()}",
+                    spec.originatingSymbol,
+                )
+                continue
+            }
+            seen[key] = spec
             generator.generate(spec)
         }
 
