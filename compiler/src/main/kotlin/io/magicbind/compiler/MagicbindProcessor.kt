@@ -26,6 +26,15 @@ internal class MagicbindProcessor(
             generator.generate(spec)
         }
 
+        val bindWithSymbols = resolver.getSymbolsWithAnnotation("io.magicbind.BindWith")
+            .filterIsInstance<KSClassDeclaration>()
+            .toList()
+
+        for (iface in bindWithSymbols) {
+            val spec = bindingResolver.resolveBindWith(iface) ?: continue
+            generator.generate(spec)
+        }
+
         return emptyList()
     }
 }

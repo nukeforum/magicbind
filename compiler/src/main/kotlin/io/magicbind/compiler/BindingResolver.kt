@@ -43,6 +43,45 @@ internal class BindingResolver(
         )
     }
 
+    fun resolveBindWith(interfaceDecl: KSClassDeclaration): BindingSpec? {
+        val annotation = interfaceDecl.annotations.firstOrNull {
+            it.shortName.asString() == "BindWith" &&
+                it.annotationType.resolve().declaration.qualifiedName?.asString() == "io.magicbind.BindWith"
+        } ?: return null
+
+        if (interfaceDecl.classKind != ClassKind.INTERFACE && !interfaceDecl.isAbstract()) {
+            logger.error("magicbind: @BindWith target must be an interface or abstract class", interfaceDecl)
+            return null
+        }
+
+        val implType = annotation.argumentValue("implementation") as? KSType
+            ?: run {
+                logger.error("magicbind: @BindWith.implementation could not be resolved", interfaceDecl)
+                return null
+            }
+        val implDecl = implType.declaration as? KSClassDeclaration
+            ?: run {
+                logger.error("magicbind: @BindWith implementation must be a concrete class", interfaceDecl)
+                return null
+            }
+        if (implDecl.classKind != ClassKind.CLASS || implDecl.isAbstract()) {
+            logger.error("magicbind: @BindWith implementation must be a concrete class", interfaceDecl)
+            return null
+        }
+
+        val component = (annotation.argumentValue("component") as? KSType)
+            ?: resolver.singletonComponentType()
+
+        return BindingSpec(
+            impl = implDecl,
+            boundType = interfaceDecl.asStarProjectedType(),
+            component = component,
+            qualifiers = emptyList(),
+            multibindingAnnotations = emptyList(),
+            originatingSymbol = interfaceDecl,
+        )
+    }
+
     private fun KSAnnotation.argumentValue(name: String): Any? =
         arguments.firstOrNull { it.name?.asString() == name }?.value
 
