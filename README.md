@@ -351,4 +351,5 @@ The generated KSP output for the sample lands in
 
 ## License
 
-TBD.
+magicbind is released into the public domain under [The Unlicense](LICENSE). Use it freely for
+any purpose, with or without attribution.
