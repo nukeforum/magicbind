@@ -2,8 +2,10 @@ package io.magicbind.compiler
 
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
+import com.google.devtools.ksp.symbol.ClassKind
 import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSType
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
 import com.squareup.kotlinpoet.FileSpec
@@ -94,21 +96,42 @@ private fun KSAnnotation.toAnnotationSpec(): AnnotationSpec {
     if (nonDefaultArgs.isEmpty()) {
         // Single positional value argument — emit without name
         arguments.firstOrNull()?.let { arg ->
-            val value = arg.value
-            when (value) {
-                is String -> builder.addMember("%S", value)
-                else -> builder.addMember("%L", value.toString())
-            }
+            val (fmt, args) = annotationMemberFormatAndArgs(arg.value)
+            builder.addMember(fmt, *args)
         }
     } else {
         arguments.forEach { arg ->
             val name = arg.name?.asString() ?: return@forEach
-            val value = arg.value
-            when (value) {
-                is String -> builder.addMember("%N = %S", name, value)
-                else -> builder.addMember("%N = %L", name, value.toString())
-            }
+            val (fmt, args) = annotationMemberFormatAndArgs(arg.value)
+            builder.addMember("%N = $fmt", name, *args)
         }
     }
     return builder.build()
+}
+
+private fun annotationMemberFormatAndArgs(value: Any?): Pair<String, Array<Any>> {
+    return when (value) {
+        is String -> "%S" to arrayOf(value)
+        is KSType -> "%T::class" to arrayOf(value.toTypeName())
+        is KSClassDeclaration -> {
+            // Enum entry: its parentDeclaration is the enum class.
+            val parent = value.parentDeclaration as? KSClassDeclaration
+            if (parent != null && parent.classKind == ClassKind.ENUM_CLASS) {
+                "%T.%N" to arrayOf(parent.toClassName(), value.simpleName.asString())
+            } else {
+                "%L" to arrayOf(value.toString())
+            }
+        }
+        is List<*> -> {
+            val parts = value.map { annotationMemberFormatAndArgs(it) }
+            val joinedFormat = parts.joinToString(prefix = "[", separator = ", ", postfix = "]") { it.first }
+            val joinedArgs = parts.flatMap { it.second.toList() }.toTypedArray()
+            joinedFormat to joinedArgs
+        }
+        is KSAnnotation -> "%L" to arrayOf(value.toString())
+        is Boolean, is Int, is Long, is Short, is Byte, is Char, is Double, is Float ->
+            "%L" to arrayOf(value as Any)
+        null -> "null" to arrayOf()
+        else -> "%L" to arrayOf(value.toString())
+    }
 }
