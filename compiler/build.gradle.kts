@@ -33,6 +33,15 @@ publishing {
         create<MavenPublication>("maven") {
             from(components["java"])
             artifactId = "compiler"
+            pom {
+                licenses {
+                    license {
+                        name.set("The Unlicense")
+                        url.set("https://unlicense.org/")
+                        distribution.set("repo")
+                    }
+                }
+            }
         }
     }
 }

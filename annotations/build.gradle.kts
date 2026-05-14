@@ -21,6 +21,15 @@ publishing {
         create<MavenPublication>("maven") {
             from(components["java"])
             artifactId = "annotations"
+            pom {
+                licenses {
+                    license {
+                        name.set("The Unlicense")
+                        url.set("https://unlicense.org/")
+                        distribution.set("repo")
+                    }
+                }
+            }
         }
     }
 }

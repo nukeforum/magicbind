@@ -23,6 +23,20 @@ gradlePlugin {
     }
 }
 
+publishing {
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            licenses {
+                license {
+                    name.set("The Unlicense")
+                    url.set("https://unlicense.org/")
+                    distribution.set("repo")
+                }
+            }
+        }
+    }
+}
+
 val generatedVersionDir = layout.buildDirectory.dir("generated/source/magicbind-version/kotlin/main")
 
 val generateMagicbindVersion by tasks.registering {
