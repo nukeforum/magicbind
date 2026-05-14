@@ -11,6 +11,7 @@ import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.google.devtools.ksp.symbol.KSType
 import com.google.devtools.ksp.symbol.Modifier
+import com.squareup.kotlinpoet.ClassName
 
 internal class BindingResolver(
     private val resolver: Resolver,
@@ -60,6 +61,7 @@ internal class BindingResolver(
             component = component,
             qualifiers = impl.findQualifiers(),
             multibindingAnnotations = impl.findMultibindingAnnotations(),
+            syntheticMultibindingAnnotations = impl.findSyntheticMultibindingAnnotations(),
             originatingSymbol = impl,
         )
     }
@@ -104,6 +106,7 @@ internal class BindingResolver(
             component = component,
             qualifiers = implDecl.findQualifiers(),
             multibindingAnnotations = implDecl.findMultibindingAnnotations(),
+            syntheticMultibindingAnnotations = implDecl.findSyntheticMultibindingAnnotations(),
             originatingSymbol = interfaceDecl,
         )
     }
@@ -125,6 +128,24 @@ internal class BindingResolver(
                 meta.annotationType.resolve().declaration.qualifiedName?.asString() == "javax.inject.Qualifier"
             }
         }.toList()
+
+    /** Translates [@BindIntoSet][io.magicbind.BindIntoSet] / [@BindIntoMap][io.magicbind.BindIntoMap]
+     * (which are source-only and safe to place on classes) into the corresponding Dagger
+     * [ClassName]s to be emitted on the generated `@Binds` method. */
+    private fun KSClassDeclaration.findSyntheticMultibindingAnnotations(): List<ClassName> =
+        buildList {
+            if (hasAnnotation("io.magicbind.BindIntoSet")) {
+                add(ClassName("dagger.multibindings", "IntoSet"))
+            }
+            if (hasAnnotation("io.magicbind.BindIntoMap")) {
+                add(ClassName("dagger.multibindings", "IntoMap"))
+            }
+        }
+
+    private fun KSClassDeclaration.hasAnnotation(fqName: String): Boolean =
+        annotations.any {
+            it.annotationType.resolve().declaration.qualifiedName?.asString() == fqName
+        }
 
     private fun KSClassDeclaration.findMultibindingAnnotations(): List<KSAnnotation> =
         annotations.filter { ann ->
