@@ -7,7 +7,6 @@ agp = "8.7.3"
 kctfork = "0.7.1"
 junit = "5.11.4"
 truth = "1.4.4"
-magicbind = "0.1.0-SNAPSHOT"
 
 [libraries]
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
