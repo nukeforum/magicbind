@@ -37,7 +37,7 @@ internal class BindingResolver(
             impl = impl,
             boundType = boundType,
             component = component,
-            qualifiers = emptyList(),
+            qualifiers = impl.findQualifiers(),
             multibindingAnnotations = emptyList(),
             originatingSymbol = impl,
         )
@@ -76,7 +76,7 @@ internal class BindingResolver(
             impl = implDecl,
             boundType = interfaceDecl.asStarProjectedType(),
             component = component,
-            qualifiers = emptyList(),
+            qualifiers = implDecl.findQualifiers(),
             multibindingAnnotations = emptyList(),
             originatingSymbol = interfaceDecl,
         )
@@ -87,4 +87,11 @@ internal class BindingResolver(
 
     private fun Resolver.singletonComponentType(): KSType =
         getClassDeclarationByName("dagger.hilt.components.SingletonComponent")!!.asStarProjectedType()
+
+    private fun KSClassDeclaration.findQualifiers(): List<KSAnnotation> =
+        annotations.filter { ann ->
+            ann.annotationType.resolve().declaration.annotations.any { meta ->
+                meta.annotationType.resolve().declaration.qualifiedName?.asString() == "javax.inject.Qualifier"
+            }
+        }.toList()
 }

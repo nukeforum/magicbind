@@ -2,6 +2,7 @@ package io.magicbind.compiler
 
 import com.google.devtools.ksp.processing.CodeGenerator
 import com.google.devtools.ksp.processing.Dependencies
+import com.google.devtools.ksp.symbol.KSAnnotation
 import com.google.devtools.ksp.symbol.KSClassDeclaration
 import com.squareup.kotlinpoet.AnnotationSpec
 import com.squareup.kotlinpoet.ClassName
@@ -34,6 +35,11 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
         val bindFunction = FunSpec.builder("bind")
             .addModifiers(KModifier.INTERNAL, KModifier.ABSTRACT)
             .addAnnotation(bindsAnnotation)
+            .also { builder ->
+                spec.qualifiers.forEach { qualifier ->
+                    builder.addAnnotation(qualifier.toAnnotationSpec())
+                }
+            }
             .addParameter(ParameterSpec.builder("instance", implName).build())
             .returns(boundTypeName)
             .build()
@@ -58,4 +64,33 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
                 Dependencies(aggregating = false, spec.originatingSymbol.containingFile!!),
             )
     }
+}
+
+private fun KSAnnotation.toAnnotationSpec(): AnnotationSpec {
+    val annotationClass = (annotationType.resolve().declaration as KSClassDeclaration).toClassName()
+    val builder = AnnotationSpec.builder(annotationClass)
+    val nonDefaultArgs = arguments.filter { arg ->
+        val name = arg.name?.asString() ?: return@filter false
+        name != "value" || arguments.size > 1
+    }
+    if (nonDefaultArgs.isEmpty()) {
+        // Single positional value argument — emit without name
+        arguments.firstOrNull()?.let { arg ->
+            val value = arg.value
+            when (value) {
+                is String -> builder.addMember("%S", value)
+                else -> builder.addMember("%L", value.toString())
+            }
+        }
+    } else {
+        arguments.forEach { arg ->
+            val name = arg.name?.asString() ?: return@forEach
+            val value = arg.value
+            when (value) {
+                is String -> builder.addMember("%N = %S", name, value)
+                else -> builder.addMember("%N = %L", name, value.toString())
+            }
+        }
+    }
+    return builder.build()
 }
