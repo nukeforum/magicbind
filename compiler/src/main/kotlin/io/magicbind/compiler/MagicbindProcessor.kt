@@ -28,8 +28,17 @@ internal class MagicbindProcessor(
 
         val seen = mutableMapOf<Pair<String, String>, BindingSpec>()
         for (spec in specs) {
-            val key = spec.impl.qualifiedName!!.asString() to
-                spec.boundType.declaration.qualifiedName!!.asString()
+            val implFq = spec.impl.qualifiedName?.asString()
+            val boundFq = spec.boundType.declaration.qualifiedName?.asString()
+            if (implFq == null || boundFq == null) {
+                logger.error(
+                    "magicbind: cannot determine qualified name for binding; this is likely a local " +
+                        "or anonymous class, which is not supported",
+                    spec.originatingSymbol,
+                )
+                continue
+            }
+            val key = implFq to boundFq
             val existing = seen[key]
             if (existing != null) {
                 logger.error(

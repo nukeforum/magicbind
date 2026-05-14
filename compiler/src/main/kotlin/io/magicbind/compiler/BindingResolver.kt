@@ -112,7 +112,12 @@ internal class BindingResolver(
         arguments.firstOrNull { it.name?.asString() == name }?.value
 
     private fun Resolver.singletonComponentType(): KSType =
-        getClassDeclarationByName("dagger.hilt.components.SingletonComponent")!!.asStarProjectedType()
+        getClassDeclarationByName("dagger.hilt.components.SingletonComponent")
+            ?.asStarProjectedType()
+            ?: error(
+                "magicbind: dagger.hilt.components.SingletonComponent not found on classpath; " +
+                    "ensure hilt-core is a dependency",
+            )
 
     private fun KSClassDeclaration.findQualifiers(): List<KSAnnotation> =
         annotations.filter { ann ->

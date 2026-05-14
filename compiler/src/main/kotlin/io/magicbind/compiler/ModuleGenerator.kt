@@ -70,7 +70,13 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
             .build()
             .writeTo(
                 codeGenerator,
-                Dependencies(aggregating = false, spec.originatingSymbol.containingFile!!),
+                Dependencies(
+                    aggregating = false,
+                    requireNotNull(spec.originatingSymbol.containingFile) {
+                        "magicbind: ${spec.originatingSymbol.qualifiedName?.asString()} has no containing source file; " +
+                            "magicbind cannot generate for symbols from precompiled dependencies"
+                    },
+                ),
             )
     }
 }
