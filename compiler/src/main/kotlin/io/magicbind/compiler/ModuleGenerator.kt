@@ -19,7 +19,17 @@ internal class ModuleGenerator(private val codeGenerator: CodeGenerator) {
 
     fun generate(spec: BindingSpec) {
         val implName = spec.impl.toClassName()
-        val boundTypeName = spec.boundType.toTypeName()
+        val boundTypeName = run {
+            val boundDecl = spec.boundType.declaration as? KSClassDeclaration
+            if (boundDecl != null && boundDecl.typeParameters.isNotEmpty()) {
+                val match = spec.impl.superTypes
+                    .map { it.resolve() }
+                    .firstOrNull { it.declaration.qualifiedName == boundDecl.qualifiedName }
+                match?.toTypeName() ?: spec.boundType.toTypeName()
+            } else {
+                spec.boundType.toTypeName()
+            }
+        }
         val boundSimpleName = (boundTypeName as? ClassName)?.simpleName
             ?: spec.boundType.declaration.simpleName.asString()
 
